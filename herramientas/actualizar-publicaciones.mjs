@@ -38,10 +38,13 @@ export async function main(fetchFn = globalThis.fetch, log = console.log) {
     } catch (e) { log(`aviso: ${m.nombre}: ${e.message}`); }
   }
   fs.writeFileSync(fAut, JSON.stringify(ids, null, 2) + '\n');
-  const lista = [...new Set(Object.entries(ids).filter(([n]) => miembros.some(m => m.nombre === n)).flatMap(([, v]) => v))];
+  // SOLO_AUTOR (nombre de MIEMBROS) y DESDE (AAAA-MM-DD): recuperar el historial completo de una persona nueva en el grupo
+  const solo = process.env.SOLO_AUTOR ? ids[process.env.SOLO_AUTOR] : null;
+  if (process.env.SOLO_AUTOR && !solo?.length) throw new Error(`«${process.env.SOLO_AUTOR}» no tiene id de OpenAlex en autores-openalex.json`);
+  const lista = solo || [...new Set(Object.entries(ids).filter(([n]) => miembros.some(m => m.nombre === n)).flatMap(([, v]) => v))];
   const meta = AUTO.AUTO_META || {};
   const hoy = new Date().toISOString().slice(0, 10);
-  const desde = meta.ultima || `${new Date().getFullYear() - 1}-01-01`;
+  const desde = (solo && process.env.DESDE) || meta.ultima || `${new Date().getFullYear() - 1}-01-01`;
   const conocidos = new Set();
   for (const p of [...(D.PUBLICACIONES || []), ...(AUTO.PUBLICACIONES_AUTO || [])]) { if (p.doi) conocidos.add('d' + p.doi.toLowerCase()); conocidos.add('t' + nrm(p.t).slice(0, 70)); }
   const nuevas = [];
@@ -69,7 +72,7 @@ export async function main(fetchFn = globalThis.fetch, log = console.log) {
   const ser = arr => '[\n' + arr.map(o => '  ' + JSON.stringify(o)).join(',\n') + '\n]';
   fs.writeFileSync(path.join(RAIZ, 'datos-auto.js'), `/* Publicaciones añadidas automáticamente desde OpenAlex por herramientas/actualizar-publicaciones.mjs.
    Revisa de vez en cuando esta lista: cópialas a datos.js (añadiendo cuartil si quieres) y bórralas de aquí. */
-window.AUTO_META = ${JSON.stringify({ ultima: hoy })};
+window.AUTO_META = ${JSON.stringify({ ultima: solo ? meta.ultima || hoy : hoy })};
 window.PUBLICACIONES_AUTO = ${ser(todas)};
 `);
   log(`Revisado desde ${desde}: ${nuevas.length} publicaciones nuevas (${todas.length} en total en datos-auto.js).`);

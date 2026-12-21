@@ -2,11 +2,20 @@
 # el día 1 y el día 15 de cada mes (cada dos semanas) y las añade a datos-auto.js.
 # Después actualiza las citas, el índice h y las instituciones coautoras (datos-citas.js).
 # También se puede lanzar a mano: pestaña «Actions» → «Actualizar publicaciones» → «Run workflow».
+# Para recuperar todas las publicaciones de alguien que acaba de entrar en el grupo, escribe su nombre
+# (tal como está en MIEMBROS) en «Solo esta persona».
 name: Actualizar publicaciones
 on:
   schedule:
     - cron: "23 5 1,15 * *"
   workflow_dispatch:
+    inputs:
+      solo_autor:
+        description: "Solo esta persona (nombre como en MIEMBROS), para recuperar todo su historial"
+        default: ""
+      desde:
+        description: "Desde (AAAA-MM-DD), solo con «Solo esta persona»"
+        default: "2000-01-01"
 permissions:
   contents: write
   pages: write
@@ -22,6 +31,8 @@ jobs:
         run: node herramientas/actualizar-publicaciones.mjs
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          SOLO_AUTOR: ${{ inputs.solo_autor }}
+          DESDE: ${{ inputs.desde }}
       - name: Actualizar citas e índice h
         run: node herramientas/actualizar-citas.mjs
         env:
