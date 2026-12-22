@@ -9,13 +9,23 @@ if (!fs.existsSync(f('index.html')) || fs.existsSync(f('.git'))) { console.error
 const SIN_PUB = ['equipo', 'proyecto', 'mapa', 'tesis', 'galeria', 'ofertas', 'contacto'], PARTES = 48;
 
 const c = { window: {} }; vm.createContext(c); vm.runInContext(leer('datos.js'), c); const W = c.window;
-const minis = [...(W.MIEMBROS || []).map(m => m.foto), ...(W.GALERIA || []).map(g => g.img)].filter(x => x && fs.existsSync(f(x.startsWith('img/galeria/') ? 'img/tarjetas/gal' : 'img/tarjetas/mini', path.parse(x).name + '.webp')));
+const minis = [...(W.MIEMBROS || []).map(m => m.foto), ...(W.GALERIA || []).map(g => g.img), ...(W.LINEAS || []).map(l => l.img)].filter(x => x && fs.existsSync(f(/^img\/(galeria|lineas)\//.test(x) ? 'img/tarjetas/gal' : 'img/tarjetas/mini', path.parse(x).name + '.webp')));
 const escribe = (nombre, omitir) => fs.writeFileSync(f(nombre), Object.entries(W).filter(([k]) => !omitir.includes(k)).map(([k, v]) => `window.${k}=${JSON.stringify(v)};`).join('\n') + `\nwindow.RESUMENES_PARTES=${PARTES};window.MINIS=${JSON.stringify(minis)};\n`);
 escribe('datos-base.js', ['PUBLICACIONES']); escribe('datos.js', []);
 
+/* datos-inicio.js: la portada solo necesita año, tipo y cuartil de cada publicación (sin duplicados), no los títulos ni los autores */
+{ const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), k = new Set(), lista = [];
+  const ca = { window: {} }; vm.createContext(ca); if (fs.existsSync(f('datos-auto.js'))) vm.runInContext(leer('datos-auto.js'), ca);
+  for (const p of [...(W.PUBLICACIONES || []), ...(ca.window.PUBLICACIONES_AUTO || [])]) {
+    const ks = [p.doi && 'd' + p.doi.toLowerCase(), 't' + norm(p.t).replace(/[^a-z0-9]/g, '').slice(0, 70)].filter(Boolean);
+    if (ks.some(x => k.has(x))) continue; ks.forEach(x => k.add(x)); lista.push(Object.fromEntries(Object.entries({ a: p.a, tipo: p.tipo, q: p.q }).filter(([, v]) => v !== undefined && v !== ''))); }
+  const pubs = W.PUBLICACIONES; W.PUBLICACIONES = lista; escribe('datos-inicio.js', []); W.PUBLICACIONES = pubs; }
+
 const todas = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? todas(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []);
 let n = 0;
-for (const h of todas(D)) { const s = fs.readFileSync(h, 'utf8'), pg = (s.match(/<body data-page="([^"]*)"/) || [])[1]; if (!SIN_PUB.includes(pg)) continue;
+for (const h of todas(D)) { const s = fs.readFileSync(h, 'utf8'), pg = (s.match(/<body data-page="([^"]*)"/) || [])[1];
+  if (pg === 'inicio') { const t = s.replace(/src="((?:\.\.\/)?)datos\.js"/, 'src="$1datos-inicio.js"').replace(/<script src="(?:\.\.\/)?datos-(?:auto|citas)\.js"><\/script>\n?/g, ''); if (t !== s) { fs.writeFileSync(h, t); n++; } continue; }
+  if (!SIN_PUB.includes(pg)) continue;
   const t = s.replace(/src="((?:\.\.\/)?)datos\.js"/, 'src="$1datos-base.js"').replace(/<script src="(?:\.\.\/)?datos-auto\.js"><\/script>\n?/, ''); if (t !== s) { fs.writeFileSync(h, t); n++; } }
 
 const R = JSON.parse(leer('resumenes.json')), T = Array.from({ length: PARTES }, () => ({}));

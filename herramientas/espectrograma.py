@@ -65,7 +65,7 @@ def main():
     clave = o.clave or (o.especie.lower().replace(' ', '-') or 'grabacion')
     rel = f'img/espectrogramas/{clave}.webp' if o.biblioteca else 'img/espectrograma.png'
     os.makedirs(os.path.join(RAIZ, os.path.dirname(rel)), exist_ok=True)
-    img.save(os.path.join(RAIZ, rel), **({'quality': 80} if rel.endswith('.webp') else {'optimize': True}))
+    img.save(os.path.join(RAIZ, rel), **({'quality': 72, 'method': 6} if rel.endswith('.webp') else {'optimize': True}))
     cajas = []
     if o.tabla:
         with open(o.tabla, encoding='utf-8-sig') as fh:

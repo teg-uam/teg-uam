@@ -17,7 +17,7 @@ const L = W.LINEAS || [], MALL = W.MIEMBROS || [], P = W.PROYECTOS || [], T = W.
       G = W.LUGARES || [], A = W.ANUAL || [], O = W.OFERTAS || [];
 const M = MALL.filter(m => !m.antiguo), MF = MALL.filter(m => m.antiguo);
 /* publicaciones: lista principal + las añadidas automáticamente (sin duplicados) */
-const B = (() => { const k = new Set(), out = []; const key = p => [p.doi && 'd' + p.doi.toLowerCase(), 't' + norm(p.t).replace(/[^a-z0-9]/g, '').slice(0, 70)].filter(Boolean);
+const B = (() => { const k = new Set(), out = []; const key = p => [p.doi && 'd' + p.doi.toLowerCase(), p.t && 't' + norm(p.t).replace(/[^a-z0-9]/g, '').slice(0, 70)].filter(Boolean);
   for (const p of [...(W.PUBLICACIONES || []), ...(W.PUBLICACIONES_AUTO || [])]) { const ks = key(p); if (ks.some(x => k.has(x))) continue; ks.forEach(x => k.add(x)); out.push(p); } return out; })();
 const NOWY = new Date().getFullYear(), NOW = NOWY + new Date().getMonth() / 12;
 const PAGE = document.body.dataset.page;
@@ -157,7 +157,8 @@ const fmtDate = f => f ? new Date(f + 'T12:00').toLocaleDateString(EN ? 'en-GB' 
 const autoria = s => s ? esc(String(s).replace(/[\s.]+$/, '')) + '. ' : ''; // autores con un solo punto al final
 const dataHTML = x => `<div class="pub"><span class="y mono">${x.a || ''}</span><div><a class="t" href="https://doi.org/${esc(x.doi)}">${esc(x.t)}</a><div class="a">${autoria(x.au)}<em>${esc(x.repo)}</em><span class="badge k">${x.tipo === 'software' ? S.dataSw : S.dataDs}</span></div></div></div>`;
 const ciDate = () => CI.fecha ? new Date(CI.fecha + 'T12:00').toLocaleDateString(EN ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-const ctry = (() => { try { const dn = new Intl.DisplayNames([EN ? 'en' : 'es'], { type: 'region' }); return c => { try { return dn.of(c); } catch (e) { return c; } }; } catch (e) { return c => c; } })();
+let DN; /* nombres de países: Intl.DisplayNames tarda en crearse, así que se crea la primera vez que hace falta */
+const ctry = c => { try { DN ||= new Intl.DisplayNames([EN ? 'en' : 'es'], { type: 'region' }); return DN.of(c); } catch (e) { return c; } };
 const flag = c => /^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c].map(x => 0x1F1E6 + x.charCodeAt(0) - 65)) : '';
 /* red de colaboraciones: miembros (con publicaciones) e instituciones coautoras */
 let QUIEN; /* qué miembros firman cada publicación: se calcula una sola vez por página */
@@ -209,7 +210,7 @@ const signs = (m, txt) => firmas(m).some(f => String(txt || '').includes(f));
 const pid = p => slug(p.t);
 const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return h; };
 // al publicar se crean miniaturas de las fotos de personas (W.MINIS); la foto completa solo se usa en la ficha
-const mini = f => (W.MINIS || []).includes(f) ? f.replace(/^.*\/(.+)\.\w+$/, f.startsWith('img/galeria/') ? 'img/tarjetas/gal/$1.webp' : 'img/tarjetas/mini/$1.webp') : f;
+const mini = f => (W.MINIS || []).includes(f) ? f.replace(/^.*\/(.+)\.\w+$/, /^img\/(galeria|lineas)\//.test(f) ? 'img/tarjetas/gal/$1.webp' : 'img/tarjetas/mini/$1.webp') : f;
 const avatar = m => m.foto ? `<img src="${esc(asset(mini(m.foto)))}" alt="" loading="lazy" onerror="this.replaceWith('${esc(initials(m.nombre))}')">` : esc(initials(m.nombre));
 
 /* ---------- navegación y pie ---------- */
@@ -234,7 +235,8 @@ document.body.insertAdjacentHTML('beforeend', `<footer><div class="cols">
 </div><div class="base2"><span>© ${NOWY} TEG-UAM · Universidad Autónoma de Madrid</span><span>${S.staticSite}${CFG.goatcounter && CFG.estadisticas_publicas ? ` · <a href="https://${esc(CFG.goatcounter)}.goatcounter.com">${S.stats}</a>` : ''}</span></div></footer><div class="toast" id="toast" role="status"></div>`);
 if (CFG.goatcounter) { const g = document.createElement('script'); g.async = true; g.src = 'https://gc.zgo.at/count.js'; g.dataset.goatcounter = `https://${CFG.goatcounter}.goatcounter.com/count`; document.head.appendChild(g); }
 const nav = $('#nav'), prog = $('#prog');
-const onScroll = () => { const y = scrollY, h = document.documentElement.scrollHeight - innerHeight; prog.style.width = (h > 0 ? y / h * 100 : 0) + '%'; nav.classList.toggle('over', y < 30); };
+let SCR = 0; /* barra de progreso: como mucho una vez por fotograma, y la primera cuando la página ya está pintada */
+const onScroll = () => { if (SCR) return; SCR = requestAnimationFrame(() => { SCR = 0; const y = scrollY, h = document.documentElement.scrollHeight - innerHeight; prog.style.width = (h > 0 ? y / h * 100 : 0) + '%'; nav.classList.toggle('over', y < 30); }); };
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 $('#mbtn').addEventListener('click', () => { const o = $('#menu').classList.toggle('open'); $('#mbtn').setAttribute('aria-expanded', o); if (o) nav.classList.remove('over'); else onScroll(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#menu').classList.contains('open')) { $('#mbtn').click(); $('#mbtn').focus(); } });
