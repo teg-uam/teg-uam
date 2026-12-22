@@ -25,7 +25,7 @@ function cargar(nombre) {
   }
   return { win: ctx.window, src, f: nombre };
 }
-const D = cargar('datos.js'); cargar('datos-auto.js'); cargar('datos-citas.js'); cargar('espectrograma.js');
+const D = cargar('datos.js'); const DA = cargar('datos-auto.js'); const DC = cargar('datos-citas.js'); cargar('espectrograma.js');
 const lineaDe = (txt) => { if (!txt) return 1; const i = D.src.indexOf(JSON.stringify(String(txt)).slice(1, -1)); return i < 0 ? 1 : D.src.slice(0, i).split('\n').length; };
 const err = (ref, msg) => errores.push({ f: 'datos.js', line: lineaDe(ref), msg });
 const warn = (ref, msg) => avisos.push({ f: 'datos.js', line: lineaDe(ref), msg });
@@ -106,6 +106,15 @@ if (!errores.length) {
     if (!txt(g.img)) err(r, `GALERIA nº ${i + 1}: falta "img".`); else if (local(g.img) && !existe(g.img)) err(r, `Galería: no existe la foto «${g.img}». Súbela a img/galeria/ o corrige el nombre.`);
     if (!txt(g.autor)) err(r, `Galería «${g.img}»: falta "autor" (hay que indicar quién hizo la foto).`);
     if (g.linea && !L.has(g.linea)) err(r, `Galería «${g.img}»: la línea «${g.linea}» no existe.`); url(g, 'fuente', r); });
+
+  /* «Las más citadas» (publicaciones): en cada una debe salir en negrita algún miembro del grupo, así que su firma tiene que estar en "au" */
+  { const firmas = (W.MIEMBROS || []).map(m => String(m.firma || '').split('|').map(x => x.trim()).filter(Boolean));
+    const obras = (DC.win.CITAS || {}).obras || {}, nd = d => String(d || '').trim().toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//, '');
+    const vistos = new Set(), todas = [...(W.PUBLICACIONES || []), ...((DA.win.PUBLICACIONES_AUTO) || [])].filter(b => b && b.doi && (b.tipo || 'art') === 'art' && !vistos.has(nd(b.doi)) && vistos.add(nd(b.doi)));
+    const cit = b => (obras['doi:' + nd(b.doi)] || [null])[0];
+    todas.filter(b => cit(b) != null).sort((a, b) => cit(b) - cit(a)).slice(0, 10).forEach((b, i) => {
+      if (firmas.some(f => f.some(x => String(b.au || '').includes(x)))) return;
+      (i < 3 ? err : warn)(b.t, `«${String(b.t).slice(0, 60)}» es la ${i + 1}.ª publicación más citada y en sus autores ("au") no aparece ningún miembro del grupo con su firma, así que no saldría en negrita. Añade al miembro en "au" (p. ej. «…; Peco, B.; …») o su forma de firmar en "firma".`); }); }
 
   if (W.CONFIG && W.CONFIG.goatcounter && !/^[a-z0-9-]+$/.test(W.CONFIG.goatcounter)) err('goatcounter', `CONFIG.goatcounter debe ser solo el código de la cuenta (p. ej. "teguam"), sin https:// ni .goatcounter.com.`);
 }
