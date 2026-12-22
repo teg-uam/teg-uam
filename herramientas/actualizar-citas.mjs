@@ -29,6 +29,11 @@ export async function main(fetchFn = globalThis.fetch, log = console.log) {
     const r = await get(`${API}/works?filter=doi:${dois.slice(i, i + 40).map(encodeURIComponent).join('|')}&per-page=50&select=${SEL}`);
     works.push(...(r.results || []));
   }
+  // DOI antiguos (alias): OpenAlex devuelve la obra con otro DOI; se buscan uno a uno y se guardan con el DOI de la web
+  const vistos = new Set(works.map(w => normD(w.doi)));
+  for (const d of dois.filter(d => !vistos.has(d)).slice(0, 80)) {
+    try { const w = await get(`${API}/works/doi:${encodeURIComponent(d)}?select=${SEL}`); if (w && w.doi) works.push({ ...w, doi: d }); } catch { /* no está en OpenAlex */ }
+  }
   log(`obras encontradas en OpenAlex: ${works.length} de ${dois.length} DOI`);
   // instituciones coautoras (sin la UAM), solo las que aparecen en 2 o más trabajos
   const cnt = {}, info = {};
