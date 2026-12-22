@@ -1505,5 +1505,21 @@ window.GALERIA = [
   {"img": "img/galeria/collalba-gris-molina.webp", "pie": "Collalba gris a punto de ser anillada en los páramos de Molina de Aragón", "pie_en": "Northern wheatear about to be ringed on the Molina de Aragón moorland", "autor": "Juan Traba (TEG-UAM)", "fecha": "2015", "linea": "vertebrados"},
   {"img": "img/galeria/captura-sison.webp", "pie": "Captura de un sisón común para su marcaje", "pie_en": "Little bustard capture for tagging", "autor": "José Antonio Martínez", "linea": "agraria"},
   {"img": "img/galeria/sison-pollos.webp", "pie": "Hembra de sisón con sus pollos", "pie_en": "Female little bustard with her chicks", "autor": "C. Palacín", "fecha": "2006", "linea": "agraria"},
-  {"img": "img/galeria/cereal-campo-real.webp", "pie": "Cereal de secano en Campo Real", "pie_en": "Rain-fed cereal at Campo Real", "autor": "Manuel B. Morales (TEG-UAM)", "linea": "agraria"}
+  {"img": "img/galeria/cereal-campo-real.webp", "pie": "Cereal de secano en Campo Real", "pie_en": "Rain-fed cereal at Campo Real", "autor": "Manuel B. Morales (TEG-UAM)", "linea": "agraria"},
+  {"img": "img/galeria/valle-jarama-valdesotos.webp", "pie": "Valle del Jarama en Valdesotos (Guadalajara)", "pie_en": "The Jarama valley at Valdesotos (Guadalajara)", "autor": "TEG-UAM", "fecha": "2010", "linea": "evaluacion"},
+  {"img": "img/galeria/grabacion-charca.webp", "pie": "Grabación de sonidos en una charca", "pie_en": "Sound recording at a pond", "autor": "TEG-UAM", "fecha": "2014", "linea": "vertebrados"},
+  {"img": "img/galeria/rana-arboricola.webp", "pie": "Rana arborícola", "pie_en": "Tree frog", "autor": "TEG-UAM", "fecha": "2017", "linea": "vertebrados"},
+  {"img": "img/galeria/guanaco-campo.webp", "pie": "Observación de guanacos (Lama guanicoe) durante el trabajo de campo", "pie_en": "Watching guanacos (Lama guanicoe) during fieldwork", "autor": "TEG-UAM", "fecha": "2013", "linea": "vertebrados"},
+  {"img": "img/galeria/cernicalo-caja-nido.webp", "pie": "Cernícalo vulgar llevando una presa a su caja nido, con los pollos asomados (fototrampeo)", "pie_en": "Common kestrel bringing prey to its nest box, with the chicks peeking out (camera trap)", "autor": "TEG-UAM", "fecha": "2012", "linea": "agraria"},
+  {"img": "img/galeria/dron-topillos.webp", "pie": "Dron empleado en el seguimiento del topillo campesino", "pie_en": "Drone used to monitor the common vole", "autor": "TEG-UAM", "fecha": "2017", "linea": "agraria"},
+  {"img": "img/galeria/dron-del-pastor.webp", "pie": "Dron de ala fija del proyecto «Del pastor al dron»", "pie_en": "Fixed-wing drone from the project “From shepherd to drone”", "autor": "TEG-UAM", "fecha": "2017", "linea": "pastizales"},
+  {"img": "img/galeria/muestreo-pastizal.webp", "pie": "Muestreo de vegetación en un pastizal", "pie_en": "Vegetation survey in a grassland", "autor": "TEG-UAM", "fecha": "2013", "linea": "pastizales"},
+  {"img": "img/galeria/pastizal-moncalvillo.webp", "pie": "Pastizal en flor en la dehesa de Moncalvillo", "pie_en": "Flowering grassland in the Moncalvillo dehesa", "autor": "TEG-UAM", "fecha": "2010", "linea": "pastizales"},
+  {"img": "img/galeria/ovejas-nieve.webp", "pie": "Rebaño de ovejas en pastos nevados", "pie_en": "Flock of sheep on snow-covered pastures", "autor": "TEG-UAM", "fecha": "2012", "linea": "pastizales"},
+  {"img": "img/galeria/trebol-pastizal.webp", "pie": "Trébol en flor en un pastizal", "pie_en": "Clover in flower in a grassland", "autor": "TEG-UAM", "fecha": "2013", "linea": "pastizales"},
+  {"img": "img/galeria/muestreo-cantuesar.webp", "pie": "Muestreo de vegetación en un cantuesar", "pie_en": "Vegetation survey in a French lavender shrubland", "autor": "TEG-UAM", "fecha": "2004", "linea": "pastizales"},
+  {"img": "img/galeria/cantueso.webp", "pie": "Cantueso en flor", "pie_en": "French lavender in flower", "autor": "TEG-UAM", "fecha": "2004", "linea": "pastizales"},
+  {"img": "img/galeria/paisaje-remedinal.webp", "pie": "Paisaje mediterráneo estudiado en el programa REMEDINAL", "pie_en": "Mediterranean landscape studied in the REMEDINAL programme", "autor": "TEG-UAM", "fecha": "2004", "linea": "pastizales"},
+  {"img": "img/galeria/paso-fauna-leon.webp", "pie": "Paso superior específico para fauna en León", "pie_en": "Wildlife overpass in León", "autor": "TEG-UAM", "fecha": "2005", "linea": "evaluacion"},
+  {"img": "img/galeria/equipo-teg-2014.webp", "pie": "El equipo del TEG en 2014", "pie_en": "The TEG team in 2014", "autor": "TEG-UAM", "fecha": "2014"}
 ];
