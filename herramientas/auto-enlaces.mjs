@@ -4,8 +4,9 @@
    noticias, ofertas, galería, tesis, financiadores…; no los DOI de las
    publicaciones, que gestiona doi.org) y abre o actualiza un aviso
    «Enlaces rotos» con los que no responden. No cambia nada en la web.
-   Solo cuenta como roto lo que falla dos veces seguidas con 404, 410 o sin
-   servidor; un 403 o 429 suele ser una web que bloquea robots y se ignora.
+   Solo cuenta como roto lo que falla dos veces seguidas con 404, 410 o con un
+   dominio que ya no existe. Un 403 o 429, o un servidor que no contesta a
+   GitHub (muchas webs públicas bloquean sus servidores), no cuentan.
    ===================================================================== */
 import { DATOS, cargar, informe } from './lib/comun.mjs';
 
@@ -23,16 +24,16 @@ for (const nombre of Object.keys(W)) {
 function pedir(u, metodo) {
   const ctl = new AbortController();
   return Promise.race([
-    fetch(u, { method: metodo, redirect: 'follow', signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (TEG-UAM; revisión de enlaces; +https://teguam.es)', 'Accept': 'text/html,*/*' } })
+    fetch(u, { method: metodo, redirect: 'follow', signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'Accept': 'text/html,application/xhtml+xml,*/*;q=0.8', 'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8' } })
       .then(r => { ctl.abort(); return r.status; }),
     new Promise(res => setTimeout(() => { ctl.abort(); res('tiempo'); }, 15000))
-  ]).catch(e => 'red');
+  ]).catch(e => e?.cause?.code === 'ENOTFOUND' ? 'dominio' : 'red');
 }
 async function prueba(u) {
   let s = await pedir(u, 'HEAD');
-  if (s === 'tiempo' || s === 'red' || s >= 400) s = await pedir(u, 'GET');  // hay servidores que no aceptan HEAD
+  if (typeof s !== 'number' || s >= 400) s = await pedir(u, 'GET');  // hay servidores que no aceptan HEAD
   if (typeof s === 'number') return s < 400 || [401, 403, 405, 429, 999].includes(s) || s >= 500 ? null : String(s);
-  return s === 'tiempo' ? 'no responde (tiempo agotado)' : 'no existe el servidor o no responde';
+  return s === 'dominio' ? 'el dominio ya no existe' : null; // sin respuesta: suele ser una web que bloquea a GitHub o una caída pasajera
 }
 const lista = [...enlaces.keys()], rotos = [];
 const tanda = async us => { const out = []; for (let i = 0; i < us.length; i += 16) out.push(...await Promise.all(us.slice(i, i + 16).map(async u => [u, await prueba(u)]))); return out; };

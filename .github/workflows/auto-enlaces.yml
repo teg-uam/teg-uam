@@ -24,7 +24,12 @@ jobs:
         run: node herramientas/auto-enlaces.mjs
       - name: Avisar
         run: |
-          f=/tmp/teg-auto/aviso.md; [ -s "$f" ] || { echo "Ningún enlace roto."; exit 0; }
+          f=/tmp/teg-auto/aviso.md
           n=$(gh issue list -R "${{ github.repository }}" --label enlaces-rotos --state open --json number --jq '.[0].number')
+          if [ ! -s "$f" ]; then
+            echo "Ningún enlace roto."
+            [ -n "$n" ] && gh issue close "$n" -R "${{ github.repository }}" --comment "Revisión de este mes: ya no hay enlaces rotos." || true
+            exit 0
+          fi
           if [ -n "$n" ]; then gh issue edit "$n" -R "${{ github.repository }}" --body-file "$f"
           else gh label create enlaces-rotos -R "${{ github.repository }}" --color d93f0b 2>/dev/null || true; gh issue create -R "${{ github.repository }}" --title "Enlaces rotos en la web" --label enlaces-rotos --body-file "$f"; fi
