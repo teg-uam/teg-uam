@@ -240,7 +240,7 @@ const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.a
 const countUp = (el, n, d = 1300) => { if (RM) { el.textContent = n; return; } const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / d); el.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
 const kpis = (sel, arr) => { const el = $(sel); if (!el) return; el.innerHTML = arr.map(s => `<div><b data-n="${s[0]}">${RM ? s[0] : 0}</b><span>${esc(s[1])}</span></div>`).join(''); $$(sel + ' b').forEach((b, i) => setTimeout(() => countUp(b, +b.dataset.n), 200 + i * 120)); };
 const pageArt = (kind, seed) => { const a = $('.phead .art'); if (a) a.innerHTML = plate(kind, seed); };
-const plateOrImg = (l, seed) => l.img ? `<img src="${esc(asset(l.img))}" alt="" loading="lazy">` : plate(l.id, seed);
+const plateOrImg = (l, seed) => l.img ? `<img src="${esc(asset(l.img))}" alt="" loading="lazy">${l.img_autor ? `<small class="cred">© ${esc(l.img_autor)}</small>` : ''}` : plate(l.id, seed);
 
 /* ---------- ordenación del equipo ---------- */
 const ang = i => -Math.PI / 2 + Math.PI / L.length + i * 2 * Math.PI / L.length;
