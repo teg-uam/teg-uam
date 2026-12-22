@@ -340,7 +340,7 @@ inicio() {
   const artsY = B.filter(b => b.a === NOWY && b.tipo === 'art').length, nC = new Set(G.map(g => g.pais)).size;
   kpis('#stats', [[M.length, S.researchers], [P.filter(active).length, S.activeProj], [artsY, S.artsY(NOWY)], [nC, S.countries]]);
   const vb = 'viewBox="0 0 400 190" preserveAspectRatio="xMidYMid meet"';
-  const vLines = `<svg ${vb}>${L.map((l, i) => `<svg x="${i * 80}" y="0" width="80" height="190" viewBox="0 0 160 500" preserveAspectRatio="xMidYMid slice">${PLATES[l.id](rng(i + 3))}</svg>`).join('')}</svg>`;
+  const vLines = L.length && L.every(l => l.img) ? `<div class="strips">${L.map(l => `<img src="${esc(asset(mini(l.img)))}" alt="" loading="lazy">`).join('')}</div>` : `<svg ${vb}>${L.map((l, i) => `<svg x="${i * 80}" y="0" width="80" height="190" viewBox="0 0 160 500" preserveAspectRatio="xMidYMid slice">${PLATES[l.id](rng(i + 3))}</svg>`).join('')}</svg>`;
   const vTeam = `<svg ${vb}>${L.map((l, i) => `<line x1="200" y1="95" x2="${200 + Math.cos(ang(i)) * 80}" y2="${95 + Math.sin(ang(i)) * 80}" stroke="var(--olive)"/>`).join('')}${PTS.map(p => `<circle cx="${200 + p.x * 80}" cy="${95 + p.y * 80}" r="${p.m.coord ? 5 : 3.5}" fill="${p.m.coord ? 'var(--olive)' : 'var(--leaf)'}"/>`).join('')}</svg>`;
   const act = P.filter(active).sort((a, b) => a.ini - b.ini).slice(0, 12), px = y => 20 + (y - 2016) / 16 * 360;
   const vProj = `<svg ${vb}><line x1="${px(NOW)}" x2="${px(NOW)}" y1="10" y2="180" stroke="var(--red)" stroke-dasharray="3 3"/>${act.map((p, i) => `<rect x="${px(p.ini)}" y="${16 + i * 13.5}" width="${px(p.fin + 1) - px(p.ini)}" height="8" rx="2" fill="${{ life: 'var(--olive)', internacional: 'var(--ochre)' }[p.tipo] || 'var(--leaf)'}"/>`).join('')}</svg>`;
