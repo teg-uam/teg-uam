@@ -102,6 +102,7 @@ if (!errores.length) {
     if (local(f.logo) && !existe(f.logo)) err(f.logo, `${f.n}: no existe el logo «${f.logo}».`); url(f, 'url', f.n); });
   (W.COLABORADORES || []).forEach(c => { if (obj(c, 'COLABORADORES')) url(c, 'url', c.n); });
 
+  (W.PROYECTOS || []).forEach(p => { if (p && txt(p.img)) { if (local(p.img) && !existe(p.img)) err(p.img, `Proyecto «${p.t}»: no existe la foto «${p.img}».`); if (!txt(p.img_autor)) err(p.img, `Proyecto «${p.t}»: falta "img_autor" (quién hizo la foto; si no se sabe, TEG-UAM).`); } });
   (W.LINEAS || []).forEach(l => { if (l && txt(l.img)) { if (local(l.img) && !existe(l.img)) err(l.img, `Línea «${l.id}»: no existe la foto «${l.img}».`); if (!txt(l.img_autor)) err(l.img, `Línea «${l.id}»: falta "img_autor" (quién hizo la foto; si no se sabe, TEG-UAM).`); } });
   (W.GALERIA || []).forEach((g, i) => { if (!obj(g, 'GALERIA')) return; const r = g.img || 'GALERIA';
     if (!txt(g.img)) err(r, `GALERIA nº ${i + 1}: falta "img".`); else if (local(g.img) && !existe(g.img)) err(r, `Galería: no existe la foto «${g.img}». Súbela a img/galeria/ o corrige el nombre.`);
