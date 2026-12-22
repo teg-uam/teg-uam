@@ -62,6 +62,7 @@ if (!errores.length) {
     if (p.equipo !== undefined && !Array.isArray(p.equipo)) err(r, `«${r}»: "equipo" tiene que ser una lista entre corchetes: ["Nombre", "Nombre"].`);
     (Array.isArray(p.equipo) ? p.equipo : []).forEach(n => { if (!(W.MIEMBROS || []).some(m => m.nombre === n)) warn(r, `«${r}»: «${n}» no está en MIEMBROS; saldrá como texto, sin ficha.`); });
     if (!txt(p.t)) err(r, `PROYECTOS nº ${i + 1}: falta el título "t".`);
+    if (txt(p.t) && !txt(p.t_en)) warn(r, `Proyecto «${p.t.slice(0, 50)}»: falta "t_en" (título en inglés).`);
     if (!num(p.ini) || !num(p.fin)) err(r, `Proyecto «${(p.t || '').slice(0, 50)}»: "ini" y "fin" deben ser años sin comillas (p. ej. "ini": 2026).`);
     else if (p.fin < p.ini) err(r, `Proyecto «${p.t.slice(0, 50)}»: el año de fin es anterior al de inicio.`);
     if (!TIPOS_P.includes(p.tipo)) err(r, `Proyecto «${(p.t || '').slice(0, 50)}»: "tipo" debe ser ${TIPOS_P.join(', ')}.`);
@@ -89,7 +90,8 @@ if (!errores.length) {
 
   (W.NOVEDADES || []).forEach((n, i) => { if (!obj(n, 'NOVEDADES')) return; if (!txt(n.t)) err(`NOVEDADES`, `NOVEDADES nº ${i + 1}: falta el título "t".`);
     if (local(n.img) && !existe(n.img)) err(n.img, `Noticia «${n.t}»: no existe la imagen «${n.img}».`);
-    if (txt(n.t) && !txt(n.t_en)) warn(n.t, `Noticia «${n.t.slice(0, 50)}»: falta "t_en" (título en inglés).`); });
+    if (txt(n.t) && !txt(n.t_en)) warn(n.t, `Noticia «${n.t.slice(0, 50)}»: falta "t_en" (título en inglés).`);
+    if (txt(n.txt) && !txt(n.txt_en)) warn(n.t, `Noticia «${String(n.t).slice(0, 50)}»: falta "txt_en" (texto en inglés).`); });
   for (const k of ['PREMIOS', 'ACTIVIDADES', 'OFERTAS']) (W[k] || []).forEach((x, i) => { if (obj(x, k) && !txt(x.t)) err(k, `${k} nº ${i + 1}: falta "t".`); });
   (W.OFERTAS || []).forEach(o => { if (!o || typeof o !== 'object') return; const ls = [...String(o.lineas || '').split(/\s+/), o.linea].filter(Boolean);
     for (const id of ls) if (!L.has(id)) err(o.t, `Oferta «${(o.t || '').slice(0, 50)}»: la línea «${id}» no existe. Usa: ${[...L].join(', ')}.`);

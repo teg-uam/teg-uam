@@ -107,6 +107,13 @@ const REPO = CFG.repo || 'teg-uam/teg-uam';
 const fdate = d => { const x = new Date(d + 'T12:00'); return isNaN(x) ? d : x.toLocaleDateString(EN ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', year: 'numeric' }); };
 const TIPO_EN = { 'TFG': 'BSc thesis', 'TFM': 'MSc thesis', 'Tesis doctoral': 'PhD', 'Prácticas externas': 'Internship', 'Erasmus+ / estancia': 'Erasmus+ / visit', 'Contrato': 'Contract', 'Otro': 'Other' };
 const otipo = o => EN ? (TIPO_EN[o.tipo] || o.tipo) : o.tipo;
+/* textos cortos en español (fechas, programas, directores, tipos de noticia) pasados al inglés en la versión EN */
+const EN_TXT = [[/\bene\./g, 'Jan'], [/\bfeb\./g, 'Feb'], [/\bmar\./g, 'Mar'], [/\babr\./g, 'Apr'], [/\bmay\./g, 'May'], [/\bjun\./g, 'Jun'], [/\bjul\./g, 'Jul'], [/\bago\./g, 'Aug'], [/\bsep\./g, 'Sep'], [/\boct\./g, 'Oct'], [/\bnov\./g, 'Nov'], [/\bdic\./g, 'Dec'],
+  [/^Prensa$/, 'Press'], [/^Investigación$/, 'Research'], [/^Premio$/, 'Award'], [/^Proyecto$/, 'Project'], [/^Ciencia abierta$/, 'Open science'], [/^Divulgación$/, 'Outreach'],
+  [/Doctorado en Ecología/g, 'PhD in Ecology'], [/Doctorado industrial/g, 'Industrial PhD'], [/Doctorado/g, 'PhD'], [/Cátedra/g, 'Chair'], [/Contrato predoctoral/g, 'Predoctoral contract'], [/\bcontrato\b/g, 'contract'], [/Comunidad de Madrid/g, 'Madrid Region'],
+  [/Agencia Estatal de Investigación/g, 'Spanish State Research Agency'], [/Proyectos de Generación de Conocimiento/g, 'Knowledge Generation Projects'], [/Investigación No Orientada/g, 'Non-Oriented Research'], [/\bTipo ([AB])\b/g, 'Type $1'], [/Comisión Europea/g, 'European Commission'], [/Ministerio de Ciencia e Innovación/g, 'Ministry of Science and Innovation'], [/Ecología/g, 'Ecology'], [/Biología/g, 'Biology'], [/Biodiversidad Tropical/g, 'Tropical Biodiversity'], [/\bBrasil\b/g, 'Brazil'], [/Universidad de /g, 'University of '], [/Profesorado internacional, con/g, 'International faculty, with'],
+  [/ y colaboradores/g, ' and collaborators'], [/ y (?=[A-ZÁÉÍÓÚ])/g, ' and '], [/ e (?=[IÍ])/g, ' and ']];
+const en = s => EN && s ? EN_TXT.reduce((x, [a, b]) => x.replace(a, b), String(s)) : s;
 const linkPeople = s => String(s || '').split(/\s*,\s*|\s+y\s+|\s+and\s+/).filter(Boolean).map(n => { const m = MALL.find(x => norm(x.nombre).includes(norm(n)) || norm(n).split(' ').every(w => norm(x.nombre).includes(w))); return m ? `<a href="persona/${slug(m.nombre)}">${esc(n)}</a>` : esc(n); }).join(', ');
 // markdown mínimo (negrita, cursiva, listas y párrafos) para los textos de las ofertas
 const mdLite = s => { const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>');
@@ -173,7 +180,7 @@ function buildNet(maxInst = 36) {
   return { nodes, inst, links, pairs: Object.keys(pair).length, nInst: allInst.length, countries, iw };
 }
 const PAIS_EN = { 'España': 'Spain', 'Portugal': 'Portugal', 'Marruecos': 'Morocco', 'Brasil': 'Brazil', 'Paraguay': 'Paraguay', 'Costa Rica': 'Costa Rica', 'México': 'Mexico', 'Ecuador': 'Ecuador', 'Chile': 'Chile', 'Argentina': 'Argentina', 'Colombia': 'Colombia', 'Sudáfrica': 'South Africa', 'Italia': 'Italy', 'Francia': 'France', 'Reino Unido': 'United Kingdom', 'Noruega': 'Norway' };
-const PUESTO_EN = { 'Profesor Honorario': 'Honorary Professor', 'Profesora Honoraria': 'Honorary Professor', 'Catedrático de Universidad': 'Full Professor', 'Profesor Titular de Universidad': 'Associate Professor', 'Profesora Titular de Universidad': 'Associate Professor', 'Profesor Titular': 'Associate Professor', 'Profesor Contratado Doctor': 'Associate Professor (tenured)', 'Profesora Contratada Doctora': 'Associate Professor (tenured)', 'Profesora Ayudante Doctora': 'Assistant Professor', 'Profesor Ayudante Doctor': 'Assistant Professor', 'Profesora Permanente Laboral': 'Associate Professor', 'Investigador Ramón y Cajal': 'Ramón y Cajal Researcher', 'Investigadora Ramón y Cajal': 'Ramón y Cajal Researcher', 'Investigador contratado de proyecto': 'Project researcher', 'Investigadora contratada de proyecto': 'Project researcher', 'Investigadora predoctoral contratada de proyecto': 'PhD researcher (project contract)', 'Investigadora predoctoral': 'PhD researcher', 'Investigador predoctoral': 'PhD researcher', 'Coordinador del grupo': 'Group coordinator', 'Director del CIBC-UAM': 'Director of CIBC-UAM', 'Investigador de Atracción de Talento (Comunidad de Madrid)': 'Talent Attraction Researcher (Madrid Region)' };
+const PUESTO_EN = { 'Profesor Honorario': 'Honorary Professor', 'Profesora Honoraria': 'Honorary Professor', 'Catedrático de Universidad': 'Full Professor', 'Profesor Titular de Universidad': 'Associate Professor', 'Profesora Titular de Universidad': 'Associate Professor', 'Profesor Titular': 'Associate Professor', 'Profesor Contratado Doctor': 'Associate Professor (tenured)', 'Profesora Contratada Doctora': 'Associate Professor (tenured)', 'Profesora Ayudante Doctora': 'Assistant Professor', 'Profesor Ayudante Doctor': 'Assistant Professor', 'Profesora Permanente Laboral': 'Associate Professor', 'Investigador Ramón y Cajal': 'Ramón y Cajal Researcher', 'Investigadora Ramón y Cajal': 'Ramón y Cajal Researcher', 'Investigador contratado de proyecto': 'Project researcher', 'Investigadora contratada de proyecto': 'Project researcher', 'Investigadora predoctoral contratada de proyecto': 'PhD researcher (project contract)', 'Investigadora predoctoral': 'PhD researcher', 'Investigador/a predoctoral': 'PhD researcher', 'Investigadora predoctoral (contrato FPI, proyecto DUNGPOOL)': 'PhD researcher (FPI contract, DUNGPOOL project)', 'Investigadora predoctoral (contrato PIPF, Comunidad de Madrid)': 'PhD researcher (PIPF contract, Madrid Region)', 'Investigadora predoctoral (contrato FPI, Comunidad de Madrid)': 'PhD researcher (FPI contract, Madrid Region)', 'Investigador predoctoral': 'PhD researcher', 'Coordinador del grupo': 'Group coordinator', 'Director del CIBC-UAM': 'Director of CIBC-UAM', 'Investigador de Atracción de Talento (Comunidad de Madrid)': 'Talent Attraction Researcher (Madrid Region)' };
 const tr = (o, f) => (EN && o && o[f + '_en']) ? o[f + '_en'] : (o ? o[f] : '');
 const puesto = m => { if (EN && m.puesto_en) return m.puesto_en; const p = m.puesto || ''; return EN ? p.split(' · ').map(x => PUESTO_EN[x] || x).join(' · ') : p; };
 /* grupo de Equipo según el puesto (si no encaja, se puede fijar con "grupo": 0–5 en MIEMBROS) */
@@ -272,7 +279,7 @@ const yearSeries = () => {
 function gantt(el, list, Y0 = 2013, Y1 = 2032, paso = 3) {
   const pct = y => (y - Y0) / (Y1 - Y0) * 100;
   const yrs = Array.from({ length: Math.floor((Y1 - Y0 - 1) / paso) + 1 }, (_, i) => Y0 + 1 + i * paso).map(y => `<span style="left:${pct(y)}%">${y}</span>`).join('');
-  el.innerHTML = `<div class="g-axis mono"><span class="lab">${S.nProj(list.length)}</span><div class="g-years">${yrs}</div></div>` + (list.length ? list.map((p, i) => `<div class="g-row"><button aria-expanded="false"><span class="g-t">${esc(tr(p, 't'))}<small>${p.ini === p.fin ? p.ini : p.ini + '–' + p.fin} · ${esc(p.fin_)}</small></span><span class="track"><i class="bar ${esc(p.tipo)}" style="left:${pct(p.ini)}%;width:${Math.max(1.2, pct(p.fin + 1) - pct(p.ini))}%;transition-delay:${Math.min(i, 20) * 40}ms"></i>${NOW <= Y1 ? `<i class="today" style="left:${pct(NOW)}%"></i>` : ''}</span></button><div class="g-more">${p.ref ? `<b>${S.ref}:</b> ${esc(p.ref)} · ` : ''}${p.ip ? `<b>${S.ip}:</b> ${esc(p.ip)} · ` : ''}${p.eur ? `<b>${S.budget}:</b> ${esc(p.eur)} · ` : ''}<b>${S.line}:</b> ${esc(lName(p.linea))}<br><a href="investigacion/${pid(p)}">${S.fullCard}</a></div></div>`).join('') : `<p class="empty">${S.noProj}</p>`);
+  el.innerHTML = `<div class="g-axis mono"><span class="lab">${S.nProj(list.length)}</span><div class="g-years">${yrs}</div></div>` + (list.length ? list.map((p, i) => `<div class="g-row"><button aria-expanded="false"><span class="g-t">${esc(tr(p, 't'))}<small>${p.ini === p.fin ? p.ini : p.ini + '–' + p.fin} · ${esc(en(p.fin_))}</small></span><span class="track"><i class="bar ${esc(p.tipo)}" style="left:${pct(p.ini)}%;width:${Math.max(1.2, pct(p.fin + 1) - pct(p.ini))}%;transition-delay:${Math.min(i, 20) * 40}ms"></i>${NOW <= Y1 ? `<i class="today" style="left:${pct(NOW)}%"></i>` : ''}</span></button><div class="g-more">${p.ref ? `<b>${S.ref}:</b> ${esc(p.ref)} · ` : ''}${p.ip ? `<b>${S.ip}:</b> ${esc(p.ip)} · ` : ''}${p.eur ? `<b>${S.budget}:</b> ${esc(p.eur)} · ` : ''}<b>${S.line}:</b> ${esc(lName(p.linea))}<br><a href="investigacion/${pid(p)}">${S.fullCard}</a></div></div>`).join('') : `<p class="empty">${S.noProj}</p>`);
   el.classList.remove('in'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
 }
 document.addEventListener('click', e => { const b = e.target.closest('.g-row>button'); if (!b) return; const r = b.parentElement; r.classList.toggle('open'); b.setAttribute('aria-expanded', r.classList.contains('open')); });
@@ -391,7 +398,7 @@ galeria() {
   if (lines.length > 1) { $('#gchips').innerHTML = [['', S.all]].concat(lines.map(id => [id, lShort(id)])).map(c => `<button class="chip" data-l="${c[0]}" aria-pressed="${c[0] === f}">${esc(c[1])}</button>`).join('');
     $('#gchips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; f = b.dataset.l; $$('#gchips .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }); }
   let list = [];
-  const cap = x => [tr(x, 'pie'), x.lugar, x.fecha].filter(Boolean).map(esc).join(' · ');
+  const cap = x => [tr(x, 'pie'), x.lugar, en(x.fecha)].filter(Boolean).map(esc).join(' · ');
   const src = x => x.fuente ? ` · <a href="${esc(x.fuente)}">${EN ? 'source' : 'fuente'} ↗</a>` : '';
   const draw = () => { list = GAL.filter(x => !f || x.linea === f);
     g.innerHTML = list.map((x, i) => `<figure><button class="gimg" data-i="${i}" aria-label="${esc(tr(x, 'pie') || S.photoBy)}"><img src="${esc(asset(mini(x.img)))}" alt="${esc(tr(x, 'pie') || '')}" loading="lazy"></button><figcaption>${cap(x)}<small>© ${esc(x.autor || 'TEG-UAM')}${src(x)}</small></figcaption></figure>`).join(''); };
@@ -415,7 +422,7 @@ lineas() {
   });
   /* sin elegir: cinco tarjetas; con #linea en la dirección: solo esa línea */
   $('#lcards').innerHTML = data.map(({ l, i, ppl, pr }) => `<a class="lcard rv" href="#${l.id}"><div class="plate" aria-hidden="true">${plateOrImg(l, i + 1)}</div><div class="in"><h2>${esc(tr(l, 'nombre'))}</h2><p>${(tr(l, 'claves') || []).slice(0, 4).map(esc).join(', ')}</p><span class="n">${S.nPpl(ppl.length)} · ${S.nProjA(pr.length)}</span><span class="go">${S.seeLine} →</span></div></a>`).join('');
-  const li = p => `<li><a href="investigacion/${pid(p)}">${esc(tr(p, 't'))}</a><small>${p.ini}–${p.fin} · ${esc(p.fin_)}</small></li>`;
+  const li = p => `<li><a href="investigacion/${pid(p)}">${esc(tr(p, 't'))}</a><small>${p.ini}–${p.fin} · ${esc(en(p.fin_))}</small></li>`;
   const detail = ({ l, i, ppl, pr, pubs, where }) => `<section class="line"><div class="plate">${plateOrImg(l, i + 1)}</div><div>
       <span class="mono mute">${S.lineOf(i + 1, L.length)}</span><h2 style="margin-top:8px" tabindex="-1">${esc(tr(l, 'nombre'))}</h2><p class="lede">${esc(tr(l, 'texto'))}</p>
       <div class="tags">${(tr(l, 'claves') || []).map(k => `<span class="tag">${esc(k)}</span>`).join('')}</div>
@@ -486,13 +493,13 @@ miembro() {
   const bio = tr(m, 'bio'); if (bio) $('#mrole').insertAdjacentHTML('afterend', `<p class="lede" style="font-size:16.5px;max-width:70ch;margin-top:14px;color:#C9CFBD">${esc(bio)}</p>`);
   const em = email(m);
   const links = [[m.orcid && 'https://orcid.org/' + m.orcid, 'ORCID'], [m.uam, S.uamProfile], [m.scholar, 'Google Scholar'], [m.rg, 'ResearchGate'], [m.web, S.personalWeb]].filter(x => x[0]);
-  const thItem = t => `<li>${esc(t.autor)}: ${esc(t.t)}<small>${t.estado === 'leida' ? S.read : S.inProg + ' · ' + S.expected} ${esc(t.fecha || S.nd)} · ${esc(t.prog)} · ${S.dir}: ${esc(t.dir)}</small></li>`;
+  const thItem = t => `<li>${esc(t.autor)}: ${esc(t.t)}<small>${t.estado === 'leida' ? S.read : S.inProg + ' · ' + S.expected} ${esc(en(t.fecha) || S.nd)} · ${esc(en(t.prog))} · ${S.dir}: ${esc(en(t.dir))}</small></li>`;
   $('#mbody').innerHTML = `<div class="cols2">
     <div><h2 class="h3">${S.linesH}</h2><div class="tags">${ls.map(id => `<a class="tag" href="lineas#${id}">${esc(lName(id))}</a>`).join('') || `<span class="mute">${S.pending}</span>`}</div>
       ${m.antiguo ? '' : `<h2 class="h3" style="margin-top:24px">${S.contact}</h2><dl class="ficha">${em ? `<dt>${S.email}</dt><dd><a href="mailto:${esc(em)}">${esc(em)}</a></dd>` : ''}${m.despacho ? `<dt>${S.office}</dt><dd>${esc(EN ? m.despacho.replace('Edificio de Biología', 'Biology Building') : m.despacho)}</dd>` : ''}${m.tel ? `<dt>${S.phone}</dt><dd><a href="${telHref(m.tel)}">${esc(m.tel)}</a></dd>` : ''}${m.orcid ? `<dt>ORCID</dt><dd><a href="https://orcid.org/${esc(m.orcid)}">${esc(m.orcid)}</a></dd>` : ''}</dl>${!em && !m.despacho ? `<p class="mute">${S.noContact}</p>` : ''}`}
       ${links.length ? `<div class="tags">${links.map(l => `<a class="tag" href="${esc(l[0])}">${l[1]} ↗</a>`).join('')}</div>` : ''}
       ${own.length ? `<h2 class="h3" style="margin-top:24px">${S.ownTh}</h2><ul class="plist">${own.map(thItem).join('')}</ul>` : ''}
-      ${pr.length ? `<h2 class="h3" style="margin-top:24px">${S.projects}</h2><ul class="plist">${pr.map(x => `<li><a href="investigacion/${pid(x)}">${esc(tr(x, 't'))}</a><small>${x.ini}–${x.fin} · ${esc(x.fin_)}${active(x) ? ' · ' + S.ongoing : ''}</small></li>`).join('')}</ul>` : ''}
+      ${pr.length ? `<h2 class="h3" style="margin-top:24px">${S.projects}</h2><ul class="plist">${pr.map(x => `<li><a href="investigacion/${pid(x)}">${esc(tr(x, 't'))}</a><small>${x.ini}–${x.fin} · ${esc(en(x.fin_))}${active(x) ? ' · ' + S.ongoing : ''}</small></li>`).join('')}</ul>` : ''}
       ${(() => { const mo = OV.filter(o => signs(m, o.dirige) || [nCorto(m), m.nombre.split(' ').slice(0, 2).join(' ')].some(x => norm(o.dirige || '').includes(norm(x)))); return mo.length ? `<h2 class="h3" style="margin-top:24px">${S.ofMine(mo.length)}</h2><ul class="plist">${mo.map(o => `<li><a href="ofertas">${esc(tr(o, 't'))}</a><small>${esc(otipo(o))}${o.plazo ? ' · ' + S.ofDeadline + ' ' + fdate(o.plazo) : ''}</small></li>`).join('')}</ul>` : ''; })()}
       ${(() => { const dm = DA.filter(x => (x.miembros || []).includes(m.nombre)); return dm.length ? `<h2 class="h3" style="margin-top:24px">${S.dataMine(dm.length)}</h2><div class="plist">${dm.map(dataHTML).join('')}</div>` : ''; })()}
       ${th.length ? `<h2 class="h3" style="margin-top:24px">${S.dirTh(th.length)}</h2><ul class="plist">${th.map(thItem).join('')}</ul>` : ''}
@@ -541,7 +548,7 @@ proyecto() {
       <div class="ptime" aria-hidden="true"><div class="track" style="height:26px;background:var(--tint);border-radius:6px"><i class="bar ${esc(p.tipo)}" style="left:${pc(p.ini)}%;width:${pc(p.fin + 1) - pc(p.ini)}%;transform:none"></i><i class="today" style="left:${pc(NOW)}%"></i></div><div class="mono mute" style="display:flex;justify-content:space-between;margin-top:6px"><span>${Y0}</span><span>${Y1}</span></div></div>
       ${team.length ? `<h2 class="h3" style="margin-top:32px">${S.teamP}</h2><div class="people" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${team.map(m => `<a class="person${m.coord ? ' c' : ''}" href="persona/${slug(m.nombre)}"><span class="av">${avatar(m)}</span><div><b>${esc(m.nombre)}</b><span>${esc(puesto(m))}</span></div></a>`).join('')}</div>` : ''}
     </div>
-    <div><dl class="ficha big">${p.ref ? `<dt>${S.ref}</dt><dd>${esc(p.ref)}</dd>` : ''}<dt>${S.funder}</dt><dd>${esc(p.fin_)}</dd><dt>${S.period}</dt><dd>${p.ini}–${p.fin}</dd>${p.ip ? `<dt>${S.ip}</dt><dd>${esc(p.ip)}</dd>` : ''}${ext.length ? `<dt>${S.alsoP}</dt><dd>${esc(ext.join(', '))}</dd>` : ''}${p.eur ? `<dt>${S.budget}</dt><dd>${esc(p.eur)}</dd>` : ''}<dt>${S.line}</dt><dd><a href="lineas#${esc(p.linea)}">${esc(lName(p.linea))}</a></dd><dt>${S.kind}</dt><dd>${S.type1[p.tipo] || ''}</dd></dl>
+    <div><dl class="ficha big">${p.ref ? `<dt>${S.ref}</dt><dd>${esc(p.ref)}</dd>` : ''}<dt>${S.funder}</dt><dd>${esc(en(p.fin_))}</dd><dt>${S.period}</dt><dd>${p.ini}–${p.fin}</dd>${p.ip ? `<dt>${S.ip}</dt><dd>${esc(p.ip)}</dd>` : ''}${ext.length ? `<dt>${S.alsoP}</dt><dd>${esc(ext.join(', '))}</dd>` : ''}${p.eur ? `<dt>${S.budget}</dt><dd>${esc(p.eur)}</dd>` : ''}<dt>${S.line}</dt><dd><a href="lineas#${esc(p.linea)}">${esc(lName(p.linea))}</a></dd><dt>${S.kind}</dt><dd>${S.type1[p.tipo] || ''}</dd></dl>
       ${where.length ? `<h2 class="h3" style="margin-top:28px">${S.places}</h2><ul class="plist">${where.slice(0, 6).map(g => `<li>${esc(tr(g, 'n'))} · ${esc(pais(g.pais))}<small>${esc(tr(g, 'txt'))}</small></li>`).join('')}</ul>` : ''}
       ${other.length ? `<h2 class="h3" style="margin-top:28px">${S.otherLine}</h2><ul class="plist">${other.map(x => `<li><a href="investigacion/${pid(x)}">${esc(tr(x, 't'))}</a><small>${x.ini}–${x.fin}</small></li>`).join('')}</ul>` : ''}
     </div></div>`;
@@ -656,7 +663,7 @@ tesis() {
   drawCal(); let anchoCal = $('#tcal').clientWidth;
   new ResizeObserver(() => { const w = $('#tcal').clientWidth; if (Math.abs(w - anchoCal) > 30) { anchoCal = w; drawCal(); } }).observe($('#tcal'));
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { $('#tcal').classList.add('in'); o.disconnect(); } }, { threshold: .3 }).observe($('#tcal'));
-  const showT = i => { const t = T[i]; $$('#tcal .dot').forEach(d => d.classList.toggle('on', +d.dataset.i === i)); $('#tinfo').innerHTML = `<b style="color:#fff">${esc(t.autor)}</b> · ${esc(t.t)}<br><span class="mono" style="color:#AEB6A2">${t.estado === 'leida' ? S.read : S.expected} ${esc(t.fecha)} · ${S.dir}: ${esc(t.dir)} · ${esc(t.prog)}${t.url ? ` · <a href="${esc(t.url)}" style="color:#E4D58C">${S.fullText} ↗</a>` : ''}</span>`; };
+  const showT = i => { const t = T[i]; $$('#tcal .dot').forEach(d => d.classList.toggle('on', +d.dataset.i === i)); $('#tinfo').innerHTML = `<b style="color:#fff">${esc(t.autor)}</b> · ${esc(t.t)}<br><span class="mono" style="color:#AEB6A2">${t.estado === 'leida' ? S.read : S.expected} ${esc(en(t.fecha))} · ${S.dir}: ${esc(en(t.dir))} · ${esc(en(t.prog))}${t.url ? ` · <a href="${esc(t.url)}" style="color:#E4D58C">${S.fullText} ↗</a>` : ''}</span>`; };
   $('#tcal').addEventListener('click', e => { const d = e.target.closest('.dot'); if (d) showT(+d.dataset.i); });
   $('#tcal').addEventListener('pointerover', e => { const d = e.target.closest('.dot'); if (d) showT(+d.dataset.i); });
   const ant = T.filter(t => { const y = tYear(t); return y && y < Y0; }).length;
@@ -669,7 +676,7 @@ tesis() {
   let f = '', fl = '', selL = 'l' + NOWY, selC = 'c' + NOWY; // por defecto se abre el año en curso
   $('#tchips').innerHTML = [['', S.all], ['curso', S.progF], ['leida', S.readF], ['uam', S.uam], ['ext', S.otherU]].map(c => `<button class="chip" data-v="${c[0]}" aria-pressed="${c[0] === f}">${c[1]}</button>`).join('');
   $('#tlines').innerHTML = [['', S.allLines]].concat(L.map(l => [l.id, tr(l, 'corto')])).map(c => `<button class="chip" data-l="${c[0]}" aria-pressed="${c[0] === fl}">${esc(c[1])}</button>`).join('');
-  const item = t => `<div><b>${esc(t.autor)}</b><span>${esc(t.t)}</span><span class="mono">${t.estado === 'leida' ? S.read : S.expected} ${esc(t.fecha || S.nd)} · ${esc(t.prog)} · ${S.dir}: ${esc(t.dir)}${t.url ? ` · <a href="${esc(t.url)}">${t.ficha ? S.record : S.fullText} ↗</a>` : ''}</span></div>`;
+  const item = t => `<div><b>${esc(t.autor)}</b><span>${esc(t.t)}</span><span class="mono">${t.estado === 'leida' ? S.read : S.expected} ${esc(en(t.fecha) || S.nd)} · ${esc(en(t.prog))} · ${S.dir}: ${esc(en(t.dir))}${t.url ? ` · <a href="${esc(t.url)}">${t.ficha ? S.record : S.fullText} ↗</a>` : ''}</span></div>`;
   const draw = () => {
     const list = T.filter(t => (!f || (f === 'uam' ? isUAM(t) : f === 'ext' ? !isUAM(t) : t.estado === f)) && (!fl || t._l.includes(fl)));
     // grupos: en curso por año previsto (primero), luego leídas por año, de la más reciente a la más antigua
@@ -695,8 +702,8 @@ tesis() {
 novedades() {
   pageArt('vertebrados', 18);
   $('#news').innerHTML = N.map((n, i) => newsCard(n, i)).join('') || `<p class="empty">${S.noNews}</p>`;
-  $('#premios').innerHTML = (W.PREMIOS || []).map(p => `<li><b>${p.url ? `<a href="${esc(p.url)}">${esc(tr(p, 't'))}</a>` : esc(tr(p, 't'))}</b><small>${p.a} · ${esc(p.quien)}</small></li>`).join('');
-  $('#activ').innerHTML = (W.ACTIVIDADES || []).map(a => `<li><b>${esc(tr(a, 't'))}</b><small>${esc(a.fecha)} · ${esc(a.lugar)}${a.quien ? ' · ' + esc(a.quien) : ''}</small></li>`).join('');
+  $('#premios').innerHTML = (W.PREMIOS || []).map(p => `<li><b>${p.url ? `<a href="${esc(p.url)}">${esc(tr(p, 't'))}</a>` : esc(tr(p, 't'))}</b><small>${p.a} · ${esc(en(p.quien))}</small></li>`).join('');
+  $('#activ').innerHTML = (W.ACTIVIDADES || []).map(a => `<li><b>${esc(tr(a, 't'))}</b><small>${esc(en(a.fecha))} · ${esc(a.lugar)}${a.quien ? ' · ' + esc(en(a.quien)) : ''}</small></li>`).join('');
   $('#press').innerHTML = B.filter(b => b.tipo === 'prensa').map(b => `<li><a href="${esc(pubHref(b))}">${esc(b.t)}</a><small>${esc(b.au)} · ${esc(b.r)} ${b.a}</small></li>`).join('');
 },
 
@@ -718,7 +725,7 @@ ofertas() {
 };
 
 function newsCard(n, i) {
-  return `<article><div class="plate">${n.img ? `<img src="${esc(asset(n.img))}" alt="" loading="lazy">` : plate(KINDS[i % KINDS.length], 40 + i)}</div><div class="in"><span class="mono">${esc(n.fecha)} · ${esc(n.tipo)}</span><h3 style="margin-top:6px">${n.url ? `<a href="${esc(n.url)}" style="color:inherit">${esc(tr(n, 't'))}</a>` : esc(tr(n, 't'))}</h3><p>${esc(tr(n, 'txt'))}</p></div></article>`;
+  return `<article><div class="plate">${n.img ? `<img src="${esc(asset(n.img))}" alt="" loading="lazy">` : plate(KINDS[i % KINDS.length], 40 + i)}</div><div class="in"><span class="mono">${esc(en(n.fecha))} · ${esc(en(n.tipo))}</span><h3 style="margin-top:6px">${n.url ? `<a href="${esc(n.url)}" style="color:inherit">${esc(tr(n, 't'))}</a>` : esc(tr(n, 't'))}</h3><p>${esc(tr(n, 'txt'))}</p></div></article>`;
 }
 
 /* ---------- financiadores y colaboradores ---------- */
