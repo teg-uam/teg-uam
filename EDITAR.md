@@ -314,6 +314,8 @@ Los textos que no son datos (la presentación de la portada, «Formación», «C
 
 **¿Tengo que escribir mis publicaciones?** No, salvo libros, capítulos o divulgación que no aparezcan en OpenAlex.
 
-**¿Dónde cambio los textos fijos (portada, contacto…)?** Están en los `.html`, que se generan con una herramienta. Pide el cambio a quien administra la web.
+**¿Dónde cambio los textos fijos (portada, contacto…)?** En la carpeta `paginas/` (ver [Cambiar los textos fijos de una página](#cambiar-los-textos-fijos-de-una-página)). No toques los `.html` de fuera de esa carpeta: se generan solos.
+
+**¿La web tiene modo oscuro?** Sí: si el móvil o el ordenador lo tienen activado, la web se ve en oscuro sola.
 
 **¿Quién administra la web?** Beatriz Cortés Caballero (Investigadora predoctoral, línea de vertebrados).
